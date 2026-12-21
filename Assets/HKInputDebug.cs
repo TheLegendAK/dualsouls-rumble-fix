@@ -130,7 +130,7 @@ public class HKInputDebug : MonoBehaviour
     // Rumble forwarding. HK routes vibration through VibrationManager -> the active platform's
     // GamepadVibrationMixer (its mixed CurrentValues.Small/Large), NOT the InputSystem Gamepad motors —
     // and InControl never touches the Thor's Android vibrator on this device. So HK's rumble reaches no
-    // hardware. Fix: poll that mixer's output and drive the Android vibrator ourselves. Direct types
+    // hardware. Fix: poll the original mixer and route its Android fallback to a physical pad when possible. Direct types
     // (these scripts compile into Assembly-CSharp), so this stays scripts-only-buildable.
     AndroidJavaObject vibrator; AndroidJavaClass vibEffect;
     bool amplitudeCtrl, vibSettingLogged;
@@ -167,7 +167,8 @@ public class HKInputDebug : MonoBehaviour
             {
                 using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
                 using (var act = up.GetStatic<AndroidJavaObject>("currentActivity"))
-                    vibrator = act.Call<AndroidJavaObject>("getSystemService", "vibrator");
+                using (var router = new AndroidJavaClass("com.radit.hkaux.HKRumbleRouter"))
+                    vibrator = router.CallStatic<AndroidJavaObject>("create", act);
                 vibEffect = new AndroidJavaClass("android.os.VibrationEffect");
                 try { amplitudeCtrl = vibrator.Call<bool>("hasAmplitudeControl"); } catch { }
                 // Headless self-test: `adb shell touch .../files/rumbletest` then relaunch -> one buzz on

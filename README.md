@@ -173,3 +173,12 @@ code and the patch reconstructs the game's data — describing this release as "
 content" would be false, which is why ownership is required and why the reconstruction runs
 against *your* copy. This is a fan port, not affiliated with or endorsed by Team Cherry. If Team
 Cherry objects to this project it will be taken down.
+
+## Controller-first rumble compatibility patch (unofficial fork)
+
+This fork adds an Android native-controller vibration fallback, tested with the
+GameSir Nova Lite in Home + B mode. It reuses the game's existing vibration effects
+and does not require a game-data rebuild. See [the controller rumble patch notes](docs/CONTROLLER-RUMBLE-PATCH.md)
+for the source changes, the repeatable local APK patcher, tested configuration,
+limitations, and safe publication instructions. The tested APK is kept locally in
+the git-ignored local-builds directory rather than distributed with this source.

@@ -15,3 +15,11 @@ Temp/
 build/
 work*/
 *.log
+
+# Local test APK and signing credentials - never commit
+local-builds/
+*.p12
+*.idsig
+*signing-password*
+__pycache__/
+*.pyc
