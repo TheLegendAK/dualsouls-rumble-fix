@@ -16,7 +16,7 @@ public class HKInputDebug : MonoBehaviour
     string dbLastScene; int dbGuard; int dbHeldMask;
 
     // 3a guard, now OFF by default: the "A quits right after gameplay->menu" bug was really the JapaneseStyle
-    // accept/reject (jump/A = Cancel) that the Switch glyph type forced — HKControllerService.WesternAccept now
+    // accept/reject (jump/A = Cancel) that the Switch glyph type forced â€” HKControllerService.WesternAccept now
     // fixes that at the source (A = Submit), so the old fade-long face-button suppression (which felt like input
     // was "blocked by time") is no longer needed. A tiny per-scene guard + the held-until-released mask below
     // still catch a button physically HELD across the transition. Flip true only to re-enable the fade guard.
@@ -28,7 +28,7 @@ public class HKInputDebug : MonoBehaviour
     bool dbgLastRT, dbgBindingsDumped; float dbgBindingsNext;   // dash-binding diagnostic state (debug only)
     string lastJoyNames = "?"; float nextJoyPoll;                    // legacy joystick name list, logged on change
     // ---- active-slot tracking (Xbox handle mode fix): the Thor's "Xbox style" re-enumerates the pad as
-    // "Xbox Wireless Controller" (PID 0112) on joystick slot 2, leaving slot 1 EMPTY — a Joystick1-only read
+    // "Xbox Wireless Controller" (PID 0112) on joystick slot 2, leaving slot 1 EMPTY â€” a Joystick1-only read
     // = dead input. Follow the pad to whatever slot it occupies (poll piggybacks the 2s name poll, so even a
     // mid-game mode switch recovers), and note the Xbox naming: that firmware mode emits A<->B / X<->Y
     // SWAPPED vs Standard (it relabels the Nintendo-positioned buttons), so the face swap is XORed with it.
@@ -49,7 +49,7 @@ public class HKInputDebug : MonoBehaviour
 
     // ---- On-screen virtual controller ("Touch Button" option) ----
     // HKDualScreen pushes these from hkds_layout.json. When on, we draw a translucent gamepad on the MAIN
-    // screen and OR its pressed buttons into the SAME virtual-pad state HK reads — so touch == a controller.
+    // screen and OR its pressed buttons into the SAME virtual-pad state HK reads â€” so touch == a controller.
     public static bool TouchEnabled;
     public static float TouchAlpha = 0.32f;
     int touchMask;                         // pressed virtual-button bitmask this frame
@@ -128,7 +128,7 @@ public class HKInputDebug : MonoBehaviour
     }
 
     // Rumble forwarding. HK routes vibration through VibrationManager -> the active platform's
-    // GamepadVibrationMixer (its mixed CurrentValues.Small/Large), NOT the InputSystem Gamepad motors —
+    // GamepadVibrationMixer (its mixed CurrentValues.Small/Large), NOT the InputSystem Gamepad motors â€”
     // and InControl never touches the Thor's Android vibrator on this device. So HK's rumble reaches no
     // hardware. Fix: poll the original mixer and route its Android fallback to a physical pad when possible. Direct types
     // (these scripts compile into Assembly-CSharp), so this stays scripts-only-buildable.
@@ -203,7 +203,7 @@ public class HKInputDebug : MonoBehaviour
 
     // Poll HK's mixed vibration output and forward it to BOTH an external InputSystem pad's motors (Xbox/PS
     // controllers with real rumble) AND the Android system vibrator (the Thor's built-in pad has no
-    // InputSystem motors — it's mis-sourced as a keyboard — so the vibrator covers the Thor body).
+    // InputSystem motors â€” it's mis-sourced as a keyboard â€” so the vibrator covers the Thor body).
     void PollRumble()
     {
         if ((vibPoll++ % 3) != 0) return;   // ~20 Hz is plenty
@@ -236,19 +236,17 @@ public class HKInputDebug : MonoBehaviour
             catch { }
         }
 
-        // Android vibrator (Thor body) — runs even without an external pad.
+        // Android vibrator (Thor body) â€” runs even without an external pad.
         if (vibrator == null) return;
         if (amp <= 0.02f)
         {
             if (lastAmp > 0.02f) { try { vibrator.Call("cancel"); } catch { } lastAmp = 0f; }
             return;
         }
-        // re-issue on change OR periodically so a sustained rumble (nail-art charge, etc.) stays continuous
-        if (Mathf.Abs(amp - lastAmp) > 0.06f || Time.unscaledTime >= nextVib)
-        {
-            lastAmp = amp; nextVib = Time.unscaledTime + 0.14f;
-            Buzz(180, Mathf.RoundToInt(amp * 255f));
-        }
+        // Pass the original two motor amplitudes independently. Android deduplicates unchanged pairs.
+        lastAmp = amp;
+        try { vibrator.Call("vibratePair", 180L, Mathf.RoundToInt(large * 255f), Mathf.RoundToInt(small * 255f)); }
+        catch { }
     }
 
     static float Ax(string name)
@@ -260,7 +258,7 @@ public class HKInputDebug : MonoBehaviour
     {
         // HK resets targetFrameRate / vSync on scene loads and on resume, so re-force it periodically
         // (every 3s) or the game silently drops to a capped/low frame rate. (A one-time force is not
-        // enough — that regressed fps in the v0.79 cleanup.)
+        // enough â€” that regressed fps in the v0.79 cleanup.)
         if (Time.unscaledTime >= nextFpsCheck)
         {
             nextFpsCheck = Time.unscaledTime + 3f;
@@ -289,7 +287,7 @@ public class HKInputDebug : MonoBehaviour
         // Nintendo-layout swap (config swapFaceButtons): the Thor's face buttons are physically Nintendo-
         // positioned, so swap A<->B and X<->Y so the right/top buttons act as the player expects. XORed with
         // the Xbox handle mode, whose firmware ALREADY emits the swapped codes (captured on-device 2026-08-17)
-        // — so each physical button keeps the same in-game action in both handle styles.
+        // â€” so each physical button keeps the same in-game action in both handle styles.
         if (SwapFace ^ joyIsXbox) { bool t = bA; bA = bB; bB = t; t = bX; bX = bY; bY = t; }
         bool bLB = Input.GetKey(joyBase + 4);
         bool bRB = Input.GetKey(joyBase + 5);
@@ -306,7 +304,7 @@ public class HKInputDebug : MonoBehaviour
         bool dD = Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.Keypad2) || Input.GetKey(joyBase + 13);
         bool dL = Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.Keypad4) || Input.GetKey(joyBase + 14);
         bool dR = Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.Keypad6) || Input.GetKey(joyBase + 15);
-        // dpad hat is on axes 4/5 (confirmed on Thor) — triggers live on 6-9.
+        // dpad hat is on axes 4/5 (confirmed on Thor) â€” triggers live on 6-9.
         if (a4 < -0.5f) dL = true; else if (a4 > 0.5f) dR = true;
         if (a5 < -0.5f) dU = true; else if (a5 > 0.5f) dD = true;
 
@@ -314,11 +312,11 @@ public class HKInputDebug : MonoBehaviour
         // HK's IsFadingMenu gate opens (~1s later), which the remap can route to Cancel = "quit prompt"
         // (hence "press A immediately after quitting acts like B/quit; wait a moment and it's fine"). Swallow
         // face buttons for a few frames after ANY scene change, then suppress each button that was down at
-        // the change until it is individually RELEASED — a fresh press works normally.
+        // the change until it is individually RELEASED â€” a fresh press works normally.
         string dbSc = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         if (dbSc != dbLastScene)
         {
-            // Entering a scene: only a tiny guard now. The old ~1.75s menu blank (bug 3a) is gone — WesternAccept
+            // Entering a scene: only a tiny guard now. The old ~1.75s menu blank (bug 3a) is gone â€” WesternAccept
             // makes A=Submit so there's no stale "Quit?" to guard against; the held-until-released mask below still
             // neutralizes a face button physically HELD across the transition without blocking a fresh press.
             bool toMenu = dbSc != null && dbSc.IndexOf("Menu", System.StringComparison.OrdinalIgnoreCase) >= 0;
@@ -328,7 +326,7 @@ public class HKInputDebug : MonoBehaviour
             dbHeldMask = (bA ? 1 : 0) | (bB ? 2 : 0) | (bX ? 4 : 0) | (bY ? 8 : 0);
         }
         // Suppress face buttons for the fixed guard AND for HK's entire menu fade after a scene change
-        // (the ~1s IsFadingMenu window a fixed 8-frame guard can't cover — bug 3a). Scoped to just after a
+        // (the ~1s IsFadingMenu window a fixed 8-frame guard can't cover â€” bug 3a). Scoped to just after a
         // scene change (sinceScene) so a stuck/legit fade elsewhere can't wedge input. After that, buttons
         // held across the transition stay suppressed until individually released; fresh presses work.
         bool suppressFace = dbGuard > 0;
@@ -387,7 +385,7 @@ public class HKInputDebug : MonoBehaviour
                 Debug.Log($"HKINPUT first-press Joystick1Button{b}");
 
         // ---- Xbox-handle-mode capture probes (HKDualScreenDebug only; used to build the second mapping
-        // profile — the Thor's Xbox style re-enumerates the pad, shifting slots/buttons/axes) ----
+        // profile â€” the Thor's Xbox style re-enumerates the pad, shifting slots/buttons/axes) ----
         if (HKDualScreenDebug)
         {
             // joystick slots 2-3 + the ANY-joystick codes: proves a slot drift instantly
@@ -397,7 +395,7 @@ public class HKInputDebug : MonoBehaviour
                 if (Input.GetKeyDown(KeyCode.Joystick3Button0 + b) && seenBtn.Add(200 + b)) Debug.Log($"HKINPUT first-press Joystick3Button{b}");
                 if (Input.GetKeyDown(KeyCode.JoystickButton0 + b) && seenBtn.Add(300 + b)) Debug.Log($"HKINPUT first-press AnyJoystickButton{b}");
             }
-            // axes: one-shot per (axis, direction) past a 0.35 deflection — sticks, dpad hat, triggers
+            // axes: one-shot per (axis, direction) past a 0.35 deflection â€” sticks, dpad hat, triggers
             for (int i = 0; i < AXIS_NAMES.Length; i++)
             {
                 float v = Ax(AXIS_NAMES[i]);
@@ -405,7 +403,7 @@ public class HKInputDebug : MonoBehaviour
                 else if (v < -0.35f && seenAxis.Add(AXIS_NAMES[i] + "-")) Debug.Log($"HKINPUT axisprobe {AXIS_NAMES[i]} = {v:F2}");
             }
         }
-        // legacy joystick names + InputSystem device list — cheap (2s poll, log on CHANGE only, always on:
+        // legacy joystick names + InputSystem device list â€” cheap (2s poll, log on CHANGE only, always on:
         // catches the Xbox-style re-enumeration even at debug=0)
         if (Time.unscaledTime >= nextJoyPoll)
         {
@@ -474,7 +472,7 @@ public class HKInputDebug : MonoBehaviour
     }
 
     // 3a gate: HK suppresses menu input during a gameplay->menu fade; a face button held across it fires a
-    // stale Cancel when the gate opens. We read IsFadingMenu DIRECTLY (public property) — no reflection. The
+    // stale Cancel when the gate opens. We read IsFadingMenu DIRECTLY (public property) â€” no reflection. The
     // old CtrlTick glyph-forcing (DeviceStyle/ActiveGamepadAlias/RemapUIButtons) is deleted: HKControllerService
     // now owns the button family by writing InputHandler.activeGamepadType, event-driven, with no oscillation.
     bool MenuFading()

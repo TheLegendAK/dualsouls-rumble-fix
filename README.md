@@ -182,3 +182,11 @@ and does not require a game-data rebuild. See [the controller rumble patch notes
 for the source changes, the repeatable local APK patcher, tested configuration,
 limitations, and safe publication instructions. The tested APK is kept locally in
 the git-ignored local-builds directory rather than distributed with this source.
+
+## V2 - independent left/right controller rumble
+
+V2 preserves separate low- and high-frequency motor amplitudes on compatible
+Android controllers instead of combining them with max(left,right).
+See [V2 patch notes](docs/CONTROLLER-RUMBLE-V2.md) for the hardware test,
+limitations, validated APK patcher, and source-level Unity implementation.
+The previous V1 patcher is retained for users who prefer aggregate rumble.
